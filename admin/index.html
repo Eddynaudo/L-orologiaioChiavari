@@ -270,6 +270,15 @@ main{padding:28px 32px 60px;min-width:0}
 .slot span{background:rgba(11,17,38,.8);padding:2px 6px;border-radius:6px}
 .slot.arm{border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.25)}
 .slot input{display:none}
+.tag.geo{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid rgba(245,158,11,.45);color:var(--amb);background:rgba(245,158,11,.08)}
+.geo-card{border:1px solid rgba(245,158,11,.45);border-radius:14px;padding:14px;background:rgba(245,158,11,.05);margin:6px 0 14px}
+.geo-addr{font-weight:600;margin-bottom:10px}.geo-addr small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:2px}
+.geo3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.geo3 div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--sf);text-align:center}
+.geo3 b{display:block;font-family:Oswald,sans-serif;font-size:21px;color:var(--amb)}.geo3 span{font-size:12px;color:var(--mut)}
+.geo-map{height:190px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.geo-map iframe{width:100%;height:100%;border:0}
+.geo-fix{display:flex;gap:8px;align-items:center;margin-top:10px}
+@media(max-width:860px){.geo3 b{font-size:17px}.geo3 div{padding:8px 4px}}
 @media print{body *{visibility:hidden}}
 </style>
 </head>
@@ -486,8 +495,44 @@ function kpi(href,l,n,ic,c,hot,isE){return `<a class="kpi ${hot?"hot":""}" href=
 binders.home=()=>{const b=$("#hNewEv");if(b)b.onclick=()=>openEv(null);bindLists()};
 function bindLists(){$$("[data-req]").forEach(el=>el.onclick=()=>{location.hash="#richieste/"+el.dataset.req});$$("[data-lav]").forEach(el=>el.onclick=()=>openLav(el.dataset.lav));$$("[data-ev]").forEach(el=>el.onclick=e=>{if(e.target.closest(".ck"))return;openEv(S.evs.find(x=>x.id===el.dataset.ev))});$$(".ev .ck").forEach(b=>b.onclick=async e=>{e.stopPropagation();const ev=S.evs.find(x=>x.id===b.closest(".ev").dataset.ev);const st=ev.stato==="fatto"?"da_fare":"fatto";ev.stato=st;b.closest(".ev").classList.toggle("done",st==="fatto");if(st==="fatto"){const r=b.getBoundingClientRect();burst(r.left+15,r.top+15)}await sb.from("hl_events").update({stato:st}).eq("id",ev.id)})}
 
+/* ---------- distanza e tempi dal negozio (Via Entella 117, Chiavari) ---------- */
+const LAB_ADDR="Via Entella 117, 16043 Chiavari",LAB={lat:44.31568,lon:9.33338};
+const tfetch=(u,ms=8000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+async function photonGeo(q){const r=await tfetch("https://photon.komoot.io/api/?limit=1&lat=44.317&lon=9.322&q="+encodeURIComponent(q));if(!r.ok)throw new Error("Ricerca indirizzo non riuscita");const d=await r.json();const f=(d.features||[]).find(x=>x.properties&&x.properties.countrycode==="IT");if(!f)return null;const p=f.properties;return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],label:[[p.street||p.name,p.housenumber].filter(Boolean).join(" "),[p.postcode,p.city||p.town||p.village].filter(Boolean).join(" ")].filter(Boolean).join(", ")}}
+async function osrm(a,b){const r=await tfetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&alternatives=false`);if(!r.ok)throw new Error("Calcolo percorso non riuscito");const d=await r.json();const x=d.routes&&d.routes[0];if(!x)throw new Error("Percorso non trovato");const min=x.duration/60;
+ return {km:Math.round(x.distance/100)/10,auto:Math.max(1,Math.round(min*1.15+2)),moto:Math.max(1,Math.round(min*.95+1))}}
+const GEOING=new Set();
+async function ensureGeo(r,force,addr){
+ if(GEOING.has(r.id))return;if(!force&&(r.distanza_km!=null||!r.ritiro_domicilio||!r.indirizzo||r.geo_status==="non_trovato"))return;
+ GEOING.add(r.id);
+ try{let pos=(!addr&&r.lat!=null&&r.lon!=null)?{lat:r.lat,lon:r.lon}:null;let norm=null;const a=(addr??r.indirizzo??"").replace(/\s*\(.*\)\s*$/,"").trim();
+  if(!pos){if(!a)return;const g=await photonGeo(/chiavari|lavagna|sestri|rapallo|zoagli|carasco|cogorno|leivi|genova|recco|santa margherita|portofino|ne\b|\d{5}/i.test(a)?a:a+", Chiavari");
+   if(!g){const patch={geo_status:"non_trovato",...(addr?{indirizzo:addr}:{})};Object.assign(r,patch);await sb.from("hl_requests").update(patch).eq("id",r.id);return}pos={lat:g.lat,lon:g.lon};norm=g.label}
+  const rt=await osrm(LAB,pos);
+  const patch={lat:pos.lat,lon:pos.lon,distanza_km:rt.km,tempo_auto_min:rt.auto,tempo_moto_min:rt.moto,geo_status:"ok",...(norm?{indirizzo_norm:norm}:{}),...(addr?{indirizzo:addr}:{})};
+  Object.assign(r,patch);await sb.from("hl_requests").update(patch).eq("id",r.id);
+ }catch(e){console.warn("distanza",e)}
+ finally{GEOING.delete(r.id);if($("#sheet").classList.contains("on")&&$("#geoBox")&&$("#geoBox").dataset.id===r.id)drawGeo(r)}}
+const navLink=(r,mode)=>{const full=String(r.indirizzo||"").replace(/\s*\(.*\)\s*$/,"").trim();const d=full?encodeURIComponent(full+", Italia"):r.lat+","+r.lon;return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(LAB_ADDR)}&destination=${d}&travelmode=${mode}`};
+function geoTag(r){if(r.distanza_km!=null)return `<span class="tag geo">🏠 ${String(r.distanza_km).replace(".",",")} km · 🛵 ${r.tempo_moto_min}′ · 🚗 ${r.tempo_auto_min}′</span>`;if(r.ritiro_domicilio)return `<span class="tag geo">🏠 Ritiro a domicilio</span>`;return ""}
+function drawGeo(r){const b=$("#geoBox");if(!b)return;b.dataset.id=r.id;
+ if(!r.ritiro_domicilio){b.innerHTML="";return}
+ const head=`<div class="sec">🏠 Ritiro e consegna a domicilio</div>`;
+ if(r.distanza_km==null){b.innerHTML=head+`<div class="geo-card"><div class="geo-addr">${esc(r.indirizzo||"Indirizzo non indicato")}</div><div class="mut" style="font-size:14px">${GEOING.has(r.id)?"⏳ Calcolo distanza e tempi dal negozio…":r.geo_status==="non_trovato"?"⚠️ Indirizzo non trovato sulla mappa: correggilo qui sotto.":"Distanza non ancora calcolata."}</div>${geoFix(r)}</div>`;bindGeo(r);return}
+ const d=.006,bb=[r.lon-d,r.lat-d*.7,r.lon+d,r.lat+d*.7].join(",");
+ b.innerHTML=head+`<div class="geo-card"><div class="geo-addr">${esc(r.indirizzo||"")}${r.indirizzo_norm&&r.indirizzo_norm!==r.indirizzo?`<small>Sulla mappa: ${esc(r.indirizzo_norm)}</small>`:""}</div>
+ <div class="geo3"><div><b>${String(r.distanza_km).replace(".",",")} km</b><span>dal negozio</span></div><div><b>🛵 ${r.tempo_moto_min} min</b><span>in motorino</span></div><div><b>🚗 ${r.tempo_auto_min} min</b><span>in auto</span></div></div>
+ <div class="geo-map"><iframe loading="lazy" title="Mappa ritiro" src="https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${r.lat},${r.lon}"></iframe></div>
+ <div class="acts" style="margin-top:10px"><a class="btn btn-p btn-sm" target="_blank" href="${navLink(r,"two-wheeler")}">🛵 Naviga in motorino</a><a class="btn btn-s btn-sm" target="_blank" href="${navLink(r,"driving")}">🚗 Naviga in auto</a><span class="sp"></span><button class="btn btn-g btn-sm" id="geoEdit">✏️ Correggi</button></div>
+ <div class="hide" id="geoFixWrap">${geoFix(r)}</div>
+ <div class="mut" style="font-size:12px;margin-top:6px">Tempi stimati dal negozio in Via Entella 117, Chiavari, senza traffico straordinario.</div></div>`;
+ bindGeo(r)}
+const geoFix=r=>`<div class="geo-fix"><label class="fld" style="margin:0;flex:1"><input id="geoAddr" value="${esc(r.indirizzo||"")}" placeholder=" "><span>Indirizzo corretto (via, civico, comune)</span></label><button class="btn btn-p btn-sm" id="geoGo">Ricalcola</button></div>`;
+function bindGeo(r){$("#geoEdit")&&($("#geoEdit").onclick=()=>$("#geoFixWrap").classList.toggle("hide"));
+ $("#geoGo")&&($("#geoGo").onclick=async()=>{const v=$("#geoAddr").value.trim();if(v.length<5)return toast("Scrivi l'indirizzo completo","err");r.distanza_km=null;r.geo_status=null;GEOING.delete(r.id);const p=ensureGeo(r,true,v);drawGeo(r);await p;if(r.distanza_km!=null)toast("📍 Distanza aggiornata","gold")})}
+
 /* ================= RICHIESTE ================= */
-function reqItem(r){const s=RSM[r.stato]||RS[0];return `<div class="item ${r.stato==="nuova"?"new":""}" data-req="${r.id}"><div class="av" style="background:color-mix(in srgb,${s[2]} 20%,transparent);color:${s[2]}">${ini(r.nome)}</div><div class="bd"><div class="t1">${esc(r.nome)}</div><div class="t2">${esc([r.servizio,r.tipo_orologio,r.marca].filter(Boolean).join(" · "))}${r.ritiro_domicilio?" · 🏠 ritiro":""}</div></div><div class="rt">${ago(r.created_at)}<br>${r.stato!=="nuova"?pill(r.stato,RSM):""}</div></div>`}
+function reqItem(r){const s=RSM[r.stato]||RS[0];return `<div class="item ${r.stato==="nuova"?"new":""}" data-req="${r.id}"><div class="av" style="background:color-mix(in srgb,${s[2]} 20%,transparent);color:${s[2]}">${ini(r.nome)}</div><div class="bd"><div class="t1">${esc(r.nome)}</div><div class="t2">${esc([r.servizio,r.tipo_orologio,r.marca].filter(Boolean).join(" · "))}</div>${r.ritiro_domicilio?`<div style="margin-top:6px">${geoTag(r)}</div>`:""}</div><div class="rt">${ago(r.created_at)}<br>${r.stato!=="nuova"?pill(r.stato,RSM):""}</div></div>`}
 function vReq(){const f=S.rf||"aperte";const L=S.reqs.filter(r=>f==="tutte"||(f==="aperte"?["nuova","contattato"].includes(r.stato):r.stato===f));
  return top("Richieste dal sito")+`<div class="chips">${[["aperte","Da gestire"],["nuova","Nuove"],["contattato","Contattati"],["convertita","Diventate lavoro"],["chiusa","Chiuse"],["tutte","Tutte"]].map(([k,t])=>`<button class="chip ${f===k?"on":""}" data-rf="${k}">${t}<span class="c">${S.reqs.filter(r=>k==="tutte"||(k==="aperte"?["nuova","contattato"].includes(r.stato):r.stato===k)).length}</span></button>`).join("")}</div>
  <div class="list stg">${L.map(reqItem).join("")||`<div class="empty">${emptyIc()}Nessuna richiesta qui.</div>`}</div>`}
@@ -499,8 +544,8 @@ async function openReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;
  sheet(`<div class="grab"></div><div class="sh"><h2>${esc(r.nome)}</h2><button class="x" data-close>${I("x")}</button></div>
  <div class="ov" style="margin-bottom:6px">Richiesta del ${fdt(r.created_at)}</div>
  <div class="acts" style="margin:6px 0 16px">${r.telefono?`<a class="btn btn-s btn-sm" href="tel:${tel(r.telefono)}">${I("phone")}Chiama</a><a class="btn btn-wa btn-sm" href="${wa}" target="_blank">${I("wa")}WhatsApp</a>`:""}${r.email?`<a class="btn btn-s btn-sm" href="mailto:${esc(r.email)}">✉️ Email</a>`:""}</div>
- <dl class="kv"><dt>Telefono</dt><dd>${esc(r.telefono||"—")}</dd><dt>Email</dt><dd>${esc(r.email||"—")}</dd><dt>Orologio</dt><dd>${esc([r.tipo_orologio,r.marca].filter(Boolean).join(" · ")||"—")}</dd><dt>Servizio</dt><dd>${esc(r.servizio||"—")}</dd><dt>Contatto</dt><dd>${esc(r.contatto||"—")}</dd>${r.ritiro_domicilio?`<dt>Ritiro</dt><dd>🏠 ${esc(r.indirizzo||"a domicilio")}${r.indirizzo?` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.indirizzo)}" target="_blank" style="color:var(--amb)">mappa</a>`:""}</dd>`:""}</dl>
- ${r.messaggio?`<div class="sec">Messaggio</div><p style="white-space:pre-wrap">${esc(r.messaggio)}</p>`:""}
+ <dl class="kv"><dt>Telefono</dt><dd>${esc(r.telefono||"—")}</dd><dt>Email</dt><dd>${esc(r.email||"—")}</dd><dt>Orologio</dt><dd>${esc([r.tipo_orologio,r.marca].filter(Boolean).join(" · ")||"—")}</dd><dt>Servizio</dt><dd>${esc(r.servizio||"—")}</dd><dt>Contatto</dt><dd>${esc(r.contatto||"—")}</dd></dl>
+ <div id="geoBox"></div>${r.messaggio?`<div class="sec">Messaggio</div><p style="white-space:pre-wrap">${esc(r.messaggio)}</p>`:""}
  <div class="sec">Stato</div><div class="stsel" id="rSt">${RS.map(([k,t,c])=>`<button style="--c:${c}" data-v="${k}" class="${r.stato===k?"on":""}">${t}</button>`).join("")}</div>
  <div class="sec">Note interne</div><label class="fld"><textarea id="rNote" placeholder="Solo per te">${esc(r.note_interne||"")}</textarea><span></span></label>
  <div class="acts">${r.lavoro_id?`<button class="btn btn-s" id="rGoLav">${I("lav")}Apri il lavoro</button>`:`<button class="btn btn-p" id="rConv">${I("plus")}Crea cliente e lavoro</button>`}${r.ritiro_domicilio?`<button class="btn btn-s" id="rRit">${I("ag")}Fissa il ritiro</button>`:""}<span class="sp"></span><button class="btn btn-d btn-sm" id="rDel">Elimina</button></div>`);
@@ -508,7 +553,7 @@ async function openReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;
  $("#rNote").onchange=async e=>{r.note_interne=e.target.value;await sb.from("hl_requests").update({note_interne:r.note_interne}).eq("id",r.id);toast("Nota salvata")};
  const c=$("#rConv");if(c)c.onclick=()=>{const tipo=({"Da polso":"polso","Da tasca":"tasca","Sveglia":"sveglia","Cucù":"cucu","A pendolo":"pendolo"})[r.tipo_orologio]||"altro";const ex=S.clienti.find(x=>r.telefono&&tel(x.telefono)&&tel(x.telefono).slice(-8)===tel(r.telefono).slice(-8));openLav(null,{request_id:r.id,cliente_id:ex?.id,_nome:r.nome,_tel:r.telefono,_email:r.email,_ind:r.indirizzo,tipo,marca:r.marca,intervento:r.servizio,descrizione:r.messaggio})};
  const g=$("#rGoLav");if(g)g.onclick=()=>openLav(r.lavoro_id);
- const rt=$("#rRit");if(rt)rt.onclick=()=>openEv(null,{tipo:"ritiro",titolo:"Ritiro orologio da "+r.nome,cliente:r.nome,telefono:r.telefono,note:r.indirizzo||""});
+ drawGeo(r);ensureGeo(r);const rt=$("#rRit");if(rt)rt.onclick=()=>openEv(null,{tipo:"ritiro",titolo:"Ritiro orologio da "+r.nome,cliente:r.nome,telefono:r.telefono,note:[r.indirizzo,r.distanza_km!=null?`${String(r.distanza_km).replace(".",",")} km dal negozio · motorino ${r.tempo_moto_min} min · auto ${r.tempo_auto_min} min`:""].filter(Boolean).join("\n")});
  $("#rDel").onclick=async()=>{if(!confirm("Eliminare questa richiesta?"))return;await sb.from("hl_requests").delete().eq("id",r.id);S.reqs=S.reqs.filter(x=>x.id!==r.id);closeSheet();render();badge();toast("Richiesta eliminata")};
 }
 
