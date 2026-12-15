@@ -74,7 +74,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 
 /* ---------- HERO: orologio che si smonta ---------- */
 #hero{position:relative;height:100vh;height:100svh;min-height:600px;background:radial-gradient(120% 80% at 70% 30%,#1c2a4e 0%,var(--navy) 55%,#0a1024 100%);color:var(--cream)}
-.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:1fr 1.05fr;align-items:center}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding-top:64px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center}
 .stars{position:absolute;inset:0;pointer-events:none;opacity:.5}
 .bggear{position:absolute;pointer-events:none;color:var(--navy3);opacity:.55}
 .bggear.g1{width:560px;right:-180px;top:-160px;animation:spin 90s linear infinite}
@@ -89,7 +89,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 .tx p{font-size:clamp(17px,1.5vw,20px);color:var(--cream2);max-width:460px}
 .tx .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .step-n{font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.2em;color:var(--amb)}
-.prog{position:absolute;left:max(20px,calc((100vw - 1180px)/2));bottom:34px;z-index:4;display:flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream2)}
+.prog{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;z-index:4;display:flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream2)}
 .prog i{display:block;width:160px;height:2px;background:rgba(243,234,216,.2);border-radius:2px;overflow:hidden}
 .prog i b{display:block;height:100%;width:0;background:var(--amb)}
 .scrollhint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream2);transition:opacity .4s}
@@ -98,7 +98,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 @keyframes wheel{0%{opacity:1;transform:none}80%{opacity:0;transform:translateY(12px)}100%{opacity:0}}
 
 .scene{position:relative;height:100%;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 35%;z-index:2}
-.watch{--s:min(40vw,420px);--tilt:0deg;--rz:0deg;--e:0;--tx:0%;--gap:calc(var(--s) * .16);position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:translateX(var(--tx)) rotateX(var(--tilt)) rotateZ(var(--rz));will-change:transform}
+.watch{--s:min(31vw,350px,52vh);--tilt:0deg;--rz:0deg;--e:0;--tx:0%;--gap:calc(var(--s) * .13);position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:translateX(var(--tx)) rotateX(var(--tilt)) rotateZ(var(--rz));will-change:transform}
 .ly{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--i) * 1.5px + var(--e) * var(--i) * var(--gap) - var(--gap) * 3.2 * var(--e)));will-change:transform}
 .ly>svg{width:100%;height:100%;overflow:visible}
 .ly>img.phl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
@@ -137,7 +137,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
  .tx h2{font-size:clamp(28px,7.4vw,38px);margin:6px 0 10px}
  .tx p{font-size:16px}
  .tx .row{margin-top:16px}
- .prog{display:none}
+ .prog{bottom:-2px;font-size:11px}.prog i{width:110px}
  .ly .lb{font-size:10px;letter-spacing:.1em}
  .ly .lb:before{width:16px}
  .bggear.g1{width:340px}
@@ -356,8 +356,7 @@ footer .in{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;al
    <div class="tx" data-a="9" data-b="9"><div class="step-n">02 — REVISIONE</div><h2>Pulito, controllato, lubrificato.</h2><p>Sostituiamo ciò che è consumato, dalle molle di carica ai vetri, e regoliamo la marcia con strumenti professionali.</p></div>
    <div class="tx" data-a="9" data-b="9"><div class="step-n">03 — RIMONTAGGIO</div><h2>E torna a battere.</h2><p>Collaudo finale e via: il tuo orologio è pronto. Il preventivo è sempre gratuito.</p><div class="row"><a class="btn btn-p" href="#richiesta">Richiedi un preventivo</a></div></div>
   </div>
-  <div class="scene"><div class="watch" id="watch"></div></div>
-  <div class="prog"><span id="progN">Smontaggio</span><i><b id="progB"></b></i></div>
+  <div class="scene"><div class="watch" id="watch"></div><div class="prog"><span id="progN">Assemblato</span><i><b id="progB"></b></i></div></div>
  </div>
 </header>
 
