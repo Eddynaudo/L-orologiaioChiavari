@@ -86,6 +86,7 @@ main{padding:28px 32px 60px;min-width:0}
 .top .sp{flex:1}
 .bnav{display:none}
 .mobOut{display:none}
+.nb-out{color:#fca5a5}.nb-out:hover{background:rgba(239,68,68,.12);color:#fecaca}
 @media(max-width:860px){
  .app{grid-template-columns:1fr}
  .side{display:none}
@@ -158,8 +159,6 @@ main{padding:28px 32px 60px;min-width:0}
 .fab svg{width:26px;height:26px}
 @media(max-width:860px){.fab{display:grid;bottom:calc(84px + var(--sab))}}
 
-async function doLogout(){if(!confirm("Uscire dall'area Admin?"))return;try{await sb.auth.signOut()}catch(e){}sessionStorage.clear();location.hash="";location.reload()}
-$("#sideOut").onclick=doLogout;document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))doLogout()});
 /* ---------- sheet ---------- */
 #scrim{position:fixed;inset:0;background:rgba(3,6,18,.6);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -316,7 +315,7 @@ $("#sideOut").onclick=doLogout;document.addEventListener("click",e=>{if(e.target
 </section>
 <!-- ============ APP ============ -->
 <div class="app hide" id="app">
- <aside class="side"><div class="br"><img src="../img/icon-192.png" alt=""><div><b>L'HORLOGER</b><small>ADMIN</small></div></div><nav id="sideNav"></nav><div class="sp"></div><div class="who"><i></i><span id="whoD"></span></div><button class="btn btn-d" id="sideOut" style="margin-top:8px;width:100%"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Esci</button></aside>
+ <aside class="side"><div class="br"><img src="../img/icon-192.png" alt=""><div><b>L'HORLOGER</b><small>ADMIN</small></div></div><nav id="sideNav"></nav><div class="sp"></div><div class="who"><i></i><span id="whoD"></span></div></aside>
  <main id="main"></main>
  <nav class="bnav" id="bNav"></nav>
 </div>
@@ -453,7 +452,7 @@ function avvisaSito(){try{pubCh.send({type:"broadcast",event:"stato",payload:{t:
 const NAV=[["home","Panoramica","home"],["richieste","Richieste","req"],["lavori","Lavori","lav"],["clienti","Clienti","cli"],["incassi","Incassi","inc"],["agenda","Agenda","ag"],["impostazioni","Impostazioni","set"]];
 const BNAV=["home","richieste","lavori","incassi","agenda","impostazioni"];
 function renderNav(){
- $("#sideNav").innerHTML=NAV.map(([k,t,i])=>`<a class="nb" href="#${k}" data-k="${k}">${I(i)}${t}${k==="richieste"?'<span class="bdg bdg-req"></span>':k==="lavori"?'<span class="bdg bdg-pr" style="background:var(--ok);color:#06210f"></span>':""}</a>`).join("");
+ $("#sideNav").innerHTML=NAV.map(([k,t,i])=>`<a class="nb" href="#${k}" data-k="${k}">${I(i)}${t}${k==="richieste"?'<span class="bdg bdg-req"></span>':k==="lavori"?'<span class="bdg bdg-pr" style="background:var(--ok);color:#06210f"></span>':""}</a>`).join("")+`<a class="nb nb-out" href="#" data-out>${I("out")}Esci</a>`;
  $("#bNav").innerHTML=NAV.filter(n=>BNAV.includes(n[0])).map(([k,t,i])=>`<a href="#${k}" data-k="${k}">${I(i)}${k==="impostazioni"?"Altro":k==="home"?"Home":t}${k==="richieste"?'<span class="bdg bdg-req"></span>':""}</a>`).join("");
 }
 function badge(bump){const n=S.reqs.filter(r=>r.stato==="nuova").length,pr=S.lavori.filter(l=>l.stato==="pronto").length;$$(".bdg-req").forEach(b=>{b.textContent=n||"";b.dataset.n=n;if(bump)b.animate([{transform:"scale(1.6)"},{transform:"scale(1)"}],{duration:500})});$$(".bdg-pr").forEach(b=>{b.textContent=pr||"";b.dataset.n=pr});try{navigator.setAppBadge&&(n?navigator.setAppBadge(n):navigator.clearAppBadge())}catch(e){}}
@@ -818,7 +817,6 @@ function vSet(){const st=S.stato||{modo:"normale"},g=(S.orari&&S.orari.giorni)||
   <div class="acts"><span class="sp"></span><button class="btn btn-p btn-sm" id="stSave">Pubblica sul sito</button></div></div>
  <div class="panel"><h3>🕘 Orari di apertura</h3>${g.map((r,i)=>`<label class="fld"><input class="orI" data-i="${i}" value="${esc(r[1])}" placeholder="es. 9:00–13:00 · 15:30–19:00 oppure Chiuso"><span>${esc(r[0])}</span></label>`).join("")}<div class="acts"><span class="sp"></span><button class="btn btn-p btn-sm" id="orSave">Salva orari</button></div></div>
  </div><div>
- <div class="panel" id="imgPanel"><h3>🖼️ Immagini del sito</h3><p class="t2" style="font-size:14px;margin-bottom:10px">Tocca un riquadro e poi incolla un'immagine (Ctrl+V / Incolla) o caricala dal telefono. I pezzi dell'orologio vengono scontornati e centrati in automatico.</p><div class="imgs" id="imgGrid"></div><div class="prog hide" id="imgPg"><b></b></div></div>
  <div class="panel"><h3>👤 Account</h3>
   <div class="sw"><div class="bd"><b>${esc(S.me.username)}</b><small>Nome utente per entrare</small></div><button class="btn btn-s btn-sm" id="chU">Cambia</button></div>
   <div class="sw"><div class="bd"><b>Password</b><small>Cambiala dopo il primo accesso</small></div><button class="btn btn-s btn-sm" id="chP">Cambia</button></div>
@@ -885,6 +883,8 @@ function changeUser(){
  $("#unSave").onclick=async()=>{const v=$("#un1").value.trim(),e=$("#unErr");if(!/^[A-Za-z0-9._-]{4,40}$/.test(v))return e.textContent="Almeno 4 caratteri: lettere, numeri, punto, trattino.";
   try{await api("rename",{username:v});S.me.username=v;localStorage.setItem("hl_user",v);$("#whoD").textContent=v;await sb.auth.refreshSession();closeSheet();render();toast("Nome utente: <b>"+esc(v)+"</b>","gold")}catch(x){e.textContent=x.code==="GIA_USATO"?"Nome già usato.":"Cambio non riuscito."}}}
 
+async function doLogout(){if(!confirm("Uscire dall'area Admin?"))return;try{await sb.auth.signOut()}catch(e){}sessionStorage.clear();location.hash="";location.reload()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-out]")){e.preventDefault();doLogout()}});
 /* ---------- sheet ---------- */
 function sheet(html){const s=$("#sheet");s.innerHTML=html;s.scrollTop=0;s.classList.add("on");$("#scrim").classList.add("on");s.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);document.body.style.overflow="hidden"}
 function closeSheet(){if(recState)recState.stop();$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");document.body.style.overflow="";if(location.hash.split("/").length>1)history.replaceState(null,"","#"+S.view)}
