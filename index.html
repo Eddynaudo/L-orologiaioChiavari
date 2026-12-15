@@ -73,7 +73,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 @media(max-width:940px){nav .links,nav .cta{display:none}.burger{display:block}}
 
 /* ---------- HERO: orologio che si smonta ---------- */
-#hero{position:relative;height:460vh;background:radial-gradient(120% 80% at 70% 30%,#1c2a4e 0%,var(--navy) 55%,#0a1024 100%);color:var(--cream)}
+#hero{position:relative;height:100vh;height:100svh;min-height:600px;background:radial-gradient(120% 80% at 70% 30%,#1c2a4e 0%,var(--navy) 55%,#0a1024 100%);color:var(--cream)}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:1fr 1.05fr;align-items:center}
 .stars{position:absolute;inset:0;pointer-events:none;opacity:.5}
 .bggear{position:absolute;pointer-events:none;color:var(--navy3);opacity:.55}
@@ -90,7 +90,7 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 .tx .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .step-n{font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.2em;color:var(--amb)}
 .prog{position:absolute;left:max(20px,calc((100vw - 1180px)/2));bottom:34px;z-index:4;display:flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream2)}
-.prog i{display:block;width:120px;height:2px;background:rgba(243,234,216,.2);border-radius:2px;overflow:hidden}
+.prog i{display:block;width:160px;height:2px;background:rgba(243,234,216,.2);border-radius:2px;overflow:hidden}
 .prog i b{display:block;height:100%;width:0;background:var(--amb)}
 .scrollhint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream2);transition:opacity .4s}
 .scrollhint span{width:22px;height:36px;border:2px solid rgba(243,234,216,.6);border-radius:12px;position:relative}
@@ -122,7 +122,9 @@ body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body
 .glare{animation:glare 7s ease-in-out infinite}
 @keyframes glare{0%,100%{opacity:.35}50%{opacity:.6}}
 @media(max-width:860px){
- #hero{height:430vh}
+ #hero{height:auto;min-height:100svh}
+ .stick{height:auto;min-height:100svh;padding-bottom:40px}
+ .txts{min-height:330px}
  .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr}
  .scene{grid-row:1;height:58svh;margin-top:64px}
  .watch{--s:min(60vw,320px);--tx:calc(var(--e) * -24%)}
@@ -344,19 +346,18 @@ footer .in{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;al
   <svg class="bggear g1" viewBox="-100 -100 200 200"><path id="bgg1" fill="currentColor"/></svg>
   <svg class="bggear g2" viewBox="-100 -100 200 200"><path id="bgg2" fill="currentColor"/></svg>
   <div class="txts">
-   <div class="tx on" data-a="0" data-b=".2">
+   <div class="tx on" data-a="0" data-b="9">
     <div class="ov">Laboratorio di orologeria · Chiavari</div>
     <h1>L'arte di far <em>ripartire</em> il tempo.</h1>
     <p>Ripariamo e revisioniamo orologi da polso, da tasca, sveglie, cucù e pendoli. Pile e cinturini al momento.</p>
     <div class="row"><a class="btn btn-p" href="#richiesta">Preventivo gratuito</a><a class="btn btn-g" href="#stato">Stato della riparazione</a></div>
    </div>
-   <div class="tx" data-a=".2" data-b=".45"><div class="step-n">01 — SMONTAGGIO</div><h2>Lo apriamo, pezzo per pezzo.</h2><p>Fondello, rotore, ruotismo, bilanciere, quadrante e lancette: ogni componente viene separato e controllato a mano.</p></div>
-   <div class="tx" data-a=".45" data-b=".7"><div class="step-n">02 — REVISIONE</div><h2>Pulito, controllato, lubrificato.</h2><p>Sostituiamo ciò che è consumato, dalle molle di carica ai vetri, e regoliamo la marcia con strumenti professionali.</p></div>
-   <div class="tx" data-a=".7" data-b="1.01"><div class="step-n">03 — RIMONTAGGIO</div><h2>E torna a battere.</h2><p>Collaudo finale e via: il tuo orologio è pronto. Il preventivo è sempre gratuito.</p><div class="row"><a class="btn btn-p" href="#richiesta">Richiedi un preventivo</a></div></div>
+   <div class="tx" data-a="9" data-b="9"><div class="step-n">01 — SMONTAGGIO</div><h2>Lo apriamo, pezzo per pezzo.</h2><p>Fondello, rotore, ruotismo, bilanciere, quadrante e lancette: ogni componente viene separato e controllato a mano.</p></div>
+   <div class="tx" data-a="9" data-b="9"><div class="step-n">02 — REVISIONE</div><h2>Pulito, controllato, lubrificato.</h2><p>Sostituiamo ciò che è consumato, dalle molle di carica ai vetri, e regoliamo la marcia con strumenti professionali.</p></div>
+   <div class="tx" data-a="9" data-b="9"><div class="step-n">03 — RIMONTAGGIO</div><h2>E torna a battere.</h2><p>Collaudo finale e via: il tuo orologio è pronto. Il preventivo è sempre gratuito.</p><div class="row"><a class="btn btn-p" href="#richiesta">Richiedi un preventivo</a></div></div>
   </div>
   <div class="scene"><div class="watch" id="watch"></div></div>
-  <div class="prog"><span id="progN">01</span><i><b id="progB"></b></i><span>04</span></div>
-  <div class="scrollhint" id="hint"><span></span>Scorri</div>
+  <div class="prog"><span id="progN">Smontaggio</span><i><b id="progB"></b></i></div>
  </div>
 </header>
 
@@ -577,18 +578,16 @@ buildWatch();
 const hero=$("#hero"),watch=$("#watch"),txs=$$(".tx");
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 let lastP=-1;
+// l'orologio si smonta e si rimonta da solo, a ciclo continuo (14 secondi)
+const CYC=14;
 function heroFrame(){
- const r=hero.getBoundingClientRect(),tot=r.height-innerHeight,p=clamp(-r.top/tot);
- if(Math.abs(p-lastP)<.0005)return;lastP=p;
- // apertura 0.08→0.42, tenuta, chiusura 0.72→0.94
- const open=ease(clamp((p-.08)/.34)),close=ease(clamp((p-.72)/.22)),e=reduce?0:open*(1-close);
- const tilt=reduce?0:(open*(1-close))*58,rz=reduce?0:(-12*open*(1-close))+(p*24-12)*.2;
+ const t=((performance.now()/1000)%CYC)/CYC;
+ const open=ease(clamp((t-.12)/.2)),close=ease(clamp((t-.66)/.2)),e=reduce?0:open*(1-close);
+ const tilt=reduce?0:e*58,rz=reduce?0:(-12*e)+Math.sin(t*Math.PI*2)*6*e;
  watch.style.setProperty("--e",e.toFixed(4));watch.style.setProperty("--tilt",tilt.toFixed(2)+"deg");watch.style.setProperty("--rz",rz.toFixed(2)+"deg");
- txs.forEach(t=>t.classList.toggle("on",p>=+t.dataset.a&&p<+t.dataset.b));
- $("#progB").style.width=(p*100)+"%";$("#progN").textContent="0"+Math.min(4,1+Math.floor(p*4));
- $("#hint").style.opacity=p>.03?0:1;
+ $("#progB").style.width=(t*100)+"%";$("#progN").textContent=t<.12?"Assemblato":t<.32?"Smontaggio":t<.66?"Revisione":t<.86?"Rimontaggio":"Riparte";
 }
-
+(function heroLoop(){if(hero.getBoundingClientRect().bottom>0)heroFrame();requestAnimationFrame(heroLoop)})();
 /* ---------- stelle / pulviscolo ---------- */
 (function stars(){const c=$("#stars"),g=c.getContext("2d");let W,Hh,P=[];function rs(){const d=Math.min(2,devicePixelRatio||1);W=c.width=c.offsetWidth*d;Hh=c.height=c.offsetHeight*d;P=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*Hh,r:Math.random()*1.6*d+.3,v:Math.random()*.25+.05,a:Math.random()}))}rs();addEventListener("resize",rs);
  (function l(){if(hero.getBoundingClientRect().bottom>0){g.clearRect(0,0,W,Hh);P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=Hh;p.a+=.01;g.globalAlpha=.3+.4*Math.abs(Math.sin(p.a));g.fillStyle="#f3ead8";g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()})}requestAnimationFrame(l)})()})();
@@ -656,7 +655,7 @@ function navFrame(){const y=scrollY,n=$("#nav");n.classList.toggle("solid",y>40)
 $("#burger").onclick=()=>{document.body.classList.toggle("menu");$("#mob").classList.toggle("on")};
 $$("#mob a").forEach(a=>a.onclick=()=>{document.body.classList.remove("menu");$("#mob").classList.remove("on")});
 let ticking=false;
-function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{heroFrame();navFrame();stepsFrame();ticking=false})}
+function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{navFrame();stepsFrame();ticking=false})}
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",()=>{lastP=-1;onScroll()});onScroll();
 
 /* ---------- WhatsApp negozio ---------- */
