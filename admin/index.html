@@ -264,6 +264,12 @@ main{padding:28px 32px 60px;min-width:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .seg button{border:1.5px solid var(--line);background:var(--sf);border-radius:30px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--tx2);font-weight:600}
 .seg button.on{background:var(--amb);border-color:var(--amb);color:#1a1205}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{position:relative;aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--line);background:var(--bg2) center/contain no-repeat;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:6px;font-size:11px;font-weight:700;text-align:center;color:var(--tx2);transition:.2s;overflow:hidden}
+.slot.has{border-style:solid;background-size:cover}.slot.lay.has{background-size:contain;background-color:#1a2549}
+.slot span{background:rgba(11,17,38,.8);padding:2px 6px;border-radius:6px}
+.slot.arm{border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.slot input{display:none}
 @media print{body *{visibility:hidden}}
 </style>
 </head>
@@ -415,7 +421,7 @@ async function loadAll(){
   sb.from("hl_events").select("*, hl_reminders(minutes_before), hl_files(*)").gte("starts_at",from).order("starts_at").limit(3000),
   sb.from("hl_settings").select("*")]);
  S.reqs=r.data||[];S.clienti=c.data||[];S.lavori=l.data||[];S.incassi=i.data||[];S.evs=e.data||[];
- (s.data||[]).forEach(x=>{if(x.name==="stato")S.stato=x.value||{modo:"normale"};if(x.name==="orari")S.orari=x.value});
+ (s.data||[]).forEach(x=>{if(x.name==="stato")S.stato=x.value||{modo:"normale"};if(x.name==="orari")S.orari=x.value;if(x.name==="immagini")S.imgs=x.value||{}});
  badge();
 }
 let ch,rl;
@@ -763,6 +769,7 @@ function vSet(){const st=S.stato||{modo:"normale"},g=(S.orari&&S.orari.giorni)||
   <div class="acts"><span class="sp"></span><button class="btn btn-p btn-sm" id="stSave">Pubblica sul sito</button></div></div>
  <div class="panel"><h3>🕘 Orari di apertura</h3>${g.map((r,i)=>`<label class="fld"><input class="orI" data-i="${i}" value="${esc(r[1])}" placeholder="es. 9:00–13:00 · 15:30–19:00 oppure Chiuso"><span>${esc(r[0])}</span></label>`).join("")}<div class="acts"><span class="sp"></span><button class="btn btn-p btn-sm" id="orSave">Salva orari</button></div></div>
  </div><div>
+ <div class="panel" id="imgPanel"><h3>🖼️ Immagini del sito</h3><p class="t2" style="font-size:14px;margin-bottom:10px">Tocca un riquadro e poi incolla un'immagine (Ctrl+V / Incolla) o caricala dal telefono. I pezzi dell'orologio vengono scontornati e centrati in automatico.</p><div class="imgs" id="imgGrid"></div><div class="prog hide" id="imgPg"><b></b></div></div>
  <div class="panel"><h3>👤 Account</h3>
   <div class="sw"><div class="bd"><b>${esc(S.me.username)}</b><small>Nome utente per entrare</small></div><button class="btn btn-s btn-sm" id="chU">Cambia</button></div>
   <div class="sw"><div class="bd"><b>Password</b><small>Cambiala dopo il primo accesso</small></div><button class="btn btn-s btn-sm" id="chP">Cambia</button></div>
@@ -771,7 +778,25 @@ function vSet(){const st=S.stato||{modo:"normale"},g=(S.orari&&S.orari.giorni)||
   <div class="acts"><a class="btn btn-s btn-sm" href="../" target="_blank">${I("ext")}Apri il sito</a><button class="btn btn-s btn-sm" id="statsB">📈 Visite al sito</button></div><div id="stats"></div></div>
  <div class="panel"><h3>💾 Esporta dati</h3><p class="t2" style="font-size:14px">Scarica clienti, lavori e incassi in formato CSV (si apre con Excel).</p><div class="acts"><button class="btn btn-s btn-sm" data-csv="clienti">Clienti</button><button class="btn btn-s btn-sm" data-csv="lavori">Lavori</button><button class="btn btn-s btn-sm" data-csv="incassi">Incassi</button></div></div>
  </div></div>`}
-binders.impostazioni=()=>{
+const SLOTS=[["cinturino","Cinturino","lay"],["fondello","Fondello","lay"],["movimento","Movimento","lay"],["bilanciere","Bilanciere","lay"],["quadrante","Quadrante","lay"],["cassa","Cassa","lay"],["vetro","Vetro","lay"],["polso","Polso","ph"],["tasca","Tasca","ph"],["sveglia","Sveglia","ph"],["cucu","Cucù","ph"],["pendolo","Pendolo","ph"],["pile","Pile e cinturini","ph"],["vetri","Vetri","ph"],["domicilio","Domicilio","ph"],["scappamento","Scappamento","ph"],["banco","Banco laboratorio","ph"],["digitale","Orologio digitale","ph"]];
+S.imgs=S.imgs||{};let armed=null;
+function renderSlots(){const g=$("#imgGrid");if(!g)return;g.innerHTML=SLOTS.map(([k,t,kind])=>`<label class="slot ${kind==="lay"?"lay":""} ${S.imgs[k]?"has":""} ${armed===k?"arm":""}" data-slot="${k}" style="${S.imgs[k]?`background-image:url('${S.imgs[k]}')`:""}"><input type="file" accept="image/*"><span>${t}</span></label>`).join("");
+ g.querySelectorAll("[data-slot]").forEach(el=>{el.onclick=e=>{if(armed!==el.dataset.slot){e.preventDefault();armed=el.dataset.slot;renderSlots();toast("Ora incolla l'immagine per «"+SLOTS.find(x=>x[0]===armed)[1]+"» (Ctrl+V), oppure tocca di nuovo per sceglierla dal telefono")}};el.querySelector("input").onchange=ev=>{const f=ev.target.files[0];if(f)putImg(el.dataset.slot,f)}})}
+async function putImg(slot,blob){const kind=SLOTS.find(x=>x[0]===slot)[2];const bar=$("#imgPg");bar.classList.remove("hide");bar.firstElementChild.style.width="20%";
+ try{const bmp=await createImageBitmap(blob);let c=document.createElement("canvas"),g=c.getContext("2d");c.width=bmp.width;c.height=bmp.height;g.drawImage(bmp,0,0);
+  if(kind==="lay"){const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2){if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+   if(x1>x0&&y1>y0){const w=x1-x0+2,h=y1-y0+2,side=slot==="cinturino"||slot==="bilanciere"?null:Math.max(w,h);const o=document.createElement("canvas");o.width=side||w;o.height=side||h;o.getContext("2d").drawImage(c,x0,y0,w,h,side?(side-w)/2:0,side?(side-h)/2:0,w,h);c=o}}
+  const mx=kind==="lay"?1200:1800;if(Math.max(c.width,c.height)>mx){const k=mx/Math.max(c.width,c.height),o=document.createElement("canvas");o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);o.getContext("2d").drawImage(c,0,0,o.width,o.height);c=o}
+  bar.firstElementChild.style.width="50%";
+  const out=await new Promise(r=>c.toBlob(r,"image/webp",kind==="lay"?.9:.84));const path=`${slot}-${Date.now()}.webp`;
+  const {error}=await sb.storage.from("hl-site").upload(path,out,{contentType:"image/webp",upsert:false});if(error)throw error;
+  const url=sb.storage.from("hl-site").getPublicUrl(path).data.publicUrl;S.imgs={...S.imgs,[slot]:url};
+  const {error:e2}=await sb.from("hl_settings").upsert({name:"immagini",value:S.imgs,updated_at:new Date().toISOString()});if(e2)throw e2;
+  bar.firstElementChild.style.width="100%";avvisaSito();toast("🖼️ Immagine «"+slot+"» pubblicata sul sito","gold");armed=null;renderSlots()}
+ catch(x){toast("Caricamento non riuscito: "+esc(x.message||x),"err")}finally{setTimeout(()=>bar.classList.add("hide"),600)}}
+document.addEventListener("paste",e=>{if(!armed||S.view!=="impostazioni")return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(!it)return toast("Negli appunti non c'è un'immagine","err");e.preventDefault();putImg(armed,it.getAsFile())});
+window.hlArm=k=>{armed=k;renderSlots()};
+binders.impostazioni=()=>{renderSlots();
  $("#pushOn").onclick=async()=>{const b=$("#pushOn");b.disabled=true;try{await enablePush();const r=await api("test");toast(r.sent?"🔔 Notifica di prova inviata":"Notifiche attivate","gold");render()}catch(x){toast(x.message||"Attivazione non riuscita","err")}finally{b.disabled=false}};
  $("#bioT").onclick=async()=>{if(bioId()){localStorage.removeItem("hl_bio");toast("Face ID disattivato");render();return}if(!await bioAvailable())return toast("Face ID / impronta non disponibile su questo dispositivo","err");try{await bioRegister(S.me.username);sessionStorage.setItem("hl_unlocked","1");toast("🔐 Face ID attivato","gold");burst();render()}catch(x){toast("Attivazione annullata","err")}};
  $$("#stM button").forEach(b=>b.onclick=()=>$$("#stM button").forEach(x=>x.classList.toggle("on",x===b)));
