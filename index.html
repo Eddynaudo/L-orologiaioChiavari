@@ -325,6 +325,7 @@ footer .in{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;al
 .soc svg{width:20px;height:20px}
 .legal{margin-top:40px;padding-top:20px;border-top:1px solid rgba(243,234,216,.1);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px}
 .legal a{color:var(--cream2)}
+.resv{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid rgba(243,234,216,.25);border-radius:20px;padding:6px 12px;transition:.3s}.resv:hover{background:var(--cu);border-color:var(--cu);color:var(--cream)}.resv svg{width:15px;height:15px}
 .adm{opacity:.35;transition:.3s;display:inline-flex}
 .adm:hover{opacity:1}
 .adm svg{width:20px;height:20px}
@@ -510,7 +511,7 @@ footer .in{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;al
    </div></div>
   <div><div class="lbl" style="color:var(--cream2)">Contatti</div><p style="font-size:15px">Tel. e WhatsApp <a href="tel:+393498755272">349 875 5272</a><br><a href="mailto:horlogerchiavari@gmail.com">horlogerchiavari@gmail.com</a></p></div>
  </div>
- <div class="legal"><span>© <span id="yr"></span> L'Horloger Orologeria · Chiavari</span><span style="display:flex;gap:16px;align-items:center"><a href="privacy.html">Privacy</a><button id="instBtn2" style="background:none;border:0;color:var(--cream2);text-decoration:underline;cursor:pointer;display:none">Installa l'app</button><a class="adm" href="admin/" aria-label="Area riservata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg></a></span></div>
+ <div class="legal"><span>© <span id="yr"></span> L'Horloger Orologeria · Chiavari</span><span style="display:flex;gap:16px;align-items:center"><a href="privacy.html">Privacy</a><a class="resv" href="admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Area riservata</a></span></div>
 </div></footer>
 
 <a class="wa" id="wa" href="https://wa.me/393498755272" target="_blank" rel="noopener" aria-label="Scrivici su WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8M20.5 3.5C18.2 1.2 15.2 0 12 0 5.5 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7.9 3.7 1.4 5.7 1.4 6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.3"/></svg></a>
@@ -590,7 +591,7 @@ const LAYERS=[
   <circle cx="200" cy="200" r="170" fill="url(#gl)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path class="glare" d="M80 120 A140 140 0 0 1 220 50 A160 160 0 0 0 95 150Z" fill="#fff" opacity=".4"/>`,"l"]
 ];
 const PHK={0:"cinturino",1:"fondello",3:"movimento",4:"bilanciere",5:"quadrante",7:"cassa"};
-const PHS={cinturino:"width:46%;height:auto;max-width:none",fondello:"width:96%",movimento:"width:86%",bilanciere:"width:36%;left:67.5%;top:63.75%",quadrante:"width:86%",cassa:"width:100%;-webkit-mask:radial-gradient(circle,transparent 41.5%,#000 42%);mask:radial-gradient(circle,transparent 41.5%,#000 42%)",vetro:"width:86%;opacity:.85"};
+const PHS={cinturino:"width:62%;height:auto;max-width:none",fondello:"width:96%",movimento:"width:86%",bilanciere:"width:36%;left:67.5%;top:63.75%",quadrante:"width:86%",cassa:"width:100%;-webkit-mask:radial-gradient(circle,transparent 41.5%,#000 42%);mask:radial-gradient(circle,transparent 41.5%,#000 42%)",vetro:"width:86%;opacity:.85"};
 function buildWatch(im={}){
  const w=$("#watch"),photo=Object.keys(PHK).some(k=>im[PHK[k]]);
  const list=LAYERS.map((L,i)=>[L,i]).filter(([L,i])=>!(photo&&i===2)); // con le foto il rotore disegnato non serve
@@ -803,11 +804,11 @@ try{let sid=sessionStorage.hlSid||(sessionStorage.hlSid=Math.random().toString(3
 /* ---------- PWA ---------- */
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 let dp=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("#instBtn2").style.display="";if(!localStorage.hlInstX)setTimeout(()=>$("#inst").classList.add("on"),9000)});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!localStorage.hlInstX)setTimeout(()=>$("#inst").classList.add("on"),9000)});
 async function doInstall(){if(dp){dp.prompt();await dp.userChoice;dp=null;$("#inst").classList.remove("on")}else if(isIOS){$("#instTx").innerHTML="Tocca <b>Condividi</b> ⬆️ e poi <b>Aggiungi alla schermata Home</b>.";$("#instBtn").style.display="none";$("#inst").classList.add("on")}}
-$("#instBtn").onclick=doInstall;$("#instBtn2").onclick=doInstall;
+$("#instBtn").onclick=doInstall;
 $("#instX").onclick=()=>{$("#inst").classList.remove("on");localStorage.hlInstX=1};
-if(isIOS&&!standalone){$("#instBtn2").style.display="";if(!localStorage.hlInstX)setTimeout(()=>{$("#instTx").innerHTML="Tocca <b>Condividi</b> ⬆️ e poi <b>Aggiungi alla schermata Home</b>.";$("#instBtn").style.display="none";$("#inst").classList.add("on")},12000)}
+if(isIOS&&!standalone){if(!localStorage.hlInstX)setTimeout(()=>{$("#instTx").innerHTML="Tocca <b>Condividi</b> ⬆️ e poi <b>Aggiungi alla schermata Home</b>.";$("#instBtn").style.display="none";$("#inst").classList.add("on")},12000)}
 </script>
 </body>
 </html>
