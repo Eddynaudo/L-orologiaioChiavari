@@ -554,7 +554,7 @@ const LAYERS=[
  ["Vetro zaffiro",`<defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset=".7" stop-color="#bcd7ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient></defs>
   <circle cx="200" cy="200" r="170" fill="url(#gl)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path class="glare" d="M80 120 A140 140 0 0 1 220 50 A160 160 0 0 0 95 150Z" fill="#fff" opacity=".4"/>`,"l"]
 ];
-const PHK={0:"cinturino",1:"fondello",3:"movimento",4:"bilanciere",5:"quadrante",7:"cassa",8:"vetro"};
+const PHK={0:"cinturino",1:"fondello",3:"movimento",4:"bilanciere",5:"quadrante",7:"cassa"};
 const PHS={cinturino:"height:195%;width:auto;max-width:none",fondello:"width:96%",movimento:"width:86%",bilanciere:"width:36%;left:67.5%;top:63.75%",quadrante:"width:86%",cassa:"width:100%;-webkit-mask:radial-gradient(circle,transparent 41.5%,#000 42%);mask:radial-gradient(circle,transparent 41.5%,#000 42%)",vetro:"width:86%;opacity:.85"};
 function buildWatch(im={}){
  const w=$("#watch"),photo=Object.keys(PHK).some(k=>im[PHK[k]]);
