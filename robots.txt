@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Sitemap: https://eddynaudo.github.io/L-orologiaioChiavari/sitemap.xml
