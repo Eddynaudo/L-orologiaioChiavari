@@ -85,9 +85,11 @@ main{padding:28px 32px 60px;min-width:0}
 .top h1{font-size:30px}
 .top .sp{flex:1}
 .bnav{display:none}
+.mobOut{display:none}
 @media(max-width:860px){
  .app{grid-template-columns:1fr}
  .side{display:none}
+ .mobOut{display:inline-flex}
  main{padding:calc(16px + var(--sat)) 16px calc(96px + var(--sab))}
  .top h1{font-size:26px}
  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,23,48,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--sab));justify-content:space-around}
@@ -156,6 +158,8 @@ main{padding:28px 32px 60px;min-width:0}
 .fab svg{width:26px;height:26px}
 @media(max-width:860px){.fab{display:grid;bottom:calc(84px + var(--sab))}}
 
+async function doLogout(){if(!confirm("Uscire dall'area Admin?"))return;try{await sb.auth.signOut()}catch(e){}sessionStorage.clear();location.hash="";location.reload()}
+$("#sideOut").onclick=doLogout;document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))doLogout()});
 /* ---------- sheet ---------- */
 #scrim{position:fixed;inset:0;background:rgba(3,6,18,.6);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -312,7 +316,7 @@ main{padding:28px 32px 60px;min-width:0}
 </section>
 <!-- ============ APP ============ -->
 <div class="app hide" id="app">
- <aside class="side"><div class="br"><img src="../img/icon-192.png" alt=""><div><b>L'HORLOGER</b><small>ADMIN</small></div></div><nav id="sideNav"></nav><div class="sp"></div><div class="who"><i></i><span id="whoD"></span></div></aside>
+ <aside class="side"><div class="br"><img src="../img/icon-192.png" alt=""><div><b>L'HORLOGER</b><small>ADMIN</small></div></div><nav id="sideNav"></nav><div class="sp"></div><div class="who"><i></i><span id="whoD"></span></div><button class="btn btn-d" id="sideOut" style="margin-top:8px;width:100%"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Esci</button></aside>
  <main id="main"></main>
  <nav class="bnav" id="bNav"></nav>
 </div>
@@ -459,7 +463,7 @@ function route(){const [v,id]=(location.hash.slice(1)||"home").split("/");S.view
 addEventListener("hashchange",route);
 function render(){const m=$("#main");const fn={home:vHome,richieste:vReq,lavori:vLav,clienti:vCli,incassi:vInc,agenda:vAg,impostazioni:vSet}[S.view];m.innerHTML=`<div class="view">${fn()}</div>`;(binders[S.view]||(()=>{}))();$$("[data-n]").forEach(el=>{if(el.classList.contains("n"))countUp(el)});window.scrollTo({top:0})}
 const binders={};
-function top(title,extra=""){return `<div class="top"><h1>${title}</h1><span class="sp"></span>${extra}</div>`}
+function top(title,extra=""){return `<div class="top"><h1>${title}</h1><span class="sp"></span>${extra}<button class="btn btn-d btn-sm mobOut" data-out>${I("out")}Esci</button></div>`}
 function quickNew(){sheet(`<div class="grab"></div><div class="sh"><h2>Crea nuovo</h2><button class="x" data-close>${I("x")}</button></div>
  <div class="list stg">${[["lav","Nuovo lavoro / riparazione","Cliente, orologio, stato, acconto",()=>openLav(null)],["cli","Nuovo cliente","Anagrafica e contatti",()=>openCli(null)],["inc","Nuovo incasso","Vendita, pila, cinturino, acconto…",()=>openInc()],["ag","Nuova attività in agenda","Con promemoria, foto e audio",()=>openEv(null)]].map(([i,t,d],k)=>`<div class="item" data-q="${k}"><div class="av">${I(i)}</div><div class="bd"><div class="t1">${t}</div><div class="t2">${d}</div></div></div>`).join("")}</div>`);
  const f=[()=>openLav(null),()=>openCli(null),()=>openInc(),()=>openEv(null)];$$("[data-q]").forEach(el=>el.onclick=()=>f[+el.dataset.q]())}
@@ -850,7 +854,7 @@ binders.impostazioni=()=>{renderSlots();
   const {error}=await sb.from("hl_settings").upsert({name:"stato",value:v,updated_at:new Date().toISOString()});if(error)return toast("Salvataggio non riuscito","err");S.stato=v;avvisaSito();toast(modo==="normale"?"Avviso tolto dal sito":"📣 Avviso pubblicato sul sito","gold");render()};
  $("#orSave").onclick=async()=>{const names=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];const giorni=$$(".orI").map((i,k)=>[names[k],i.value.trim()||"Chiuso"]);const v={giorni};const {error}=await sb.from("hl_settings").upsert({name:"orari",value:v,updated_at:new Date().toISOString()});if(error)return toast("Salvataggio non riuscito","err");S.orari=v;avvisaSito();toast("🕘 Orari aggiornati sul sito","gold")};
  $("#chP").onclick=changePw;$("#chU").onclick=changeUser;
- $("#logout").onclick=async()=>{if(!confirm("Uscire dall'area Admin?"))return;await sb.auth.signOut();sessionStorage.clear();location.hash="";location.reload()};
+ $("#logout").onclick=doLogout;
  $("#statsB").onclick=async()=>{const {data}=await sb.rpc("hl_visits_stats",{p_days:14});if(!data)return;const mx=Math.max(1,...data.map(d=>d.n));$("#stats").innerHTML=`<div class="bars" style="height:90px">${data.map(d=>`<div style="height:${d.n/mx*100}%" data-t="${new Date(d.day).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}: ${d.n}"></div>`).join("")}</div><div class="mut" style="font-size:13px;margin-top:6px">Visite negli ultimi 14 giorni: <b>${data.reduce((a,d)=>a+ +d.n,0)}</b></div>`};
  $$("[data-csv]").forEach(b=>b.onclick=()=>exportCsv(b.dataset.csv));
 };
