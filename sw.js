@@ -1,5 +1,5 @@
 // L'Horloger — service worker: cache leggera + notifiche push
-const C="hl-v4";
+const C="hl-v5";
 const CORE=["./","index.html","img/icon-192.png","admin/","admin/index.html","admin/supabase.js","privacy.html","fonts/fonts.css"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -7,7 +7,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET")return; const u=new URL(r.url);
   if(u.origin!==location.origin)return; // Supabase, font, mappe: sempre dalla rete
   if(r.mode==="navigate"||u.pathname.endsWith(".html")||u.pathname.endsWith("/")){
-    e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r)));return;}
+    e.respondWith(fetch(r,{cache:"no-cache"}).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r,{ignoreSearch:true})));return;}
   e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));
 });
 self.addEventListener("push",e=>{
