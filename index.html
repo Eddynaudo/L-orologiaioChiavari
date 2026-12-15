@@ -590,7 +590,7 @@ const LAYERS=[
   <circle cx="200" cy="200" r="170" fill="url(#gl)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path class="glare" d="M80 120 A140 140 0 0 1 220 50 A160 160 0 0 0 95 150Z" fill="#fff" opacity=".4"/>`,"l"]
 ];
 const PHK={0:"cinturino",1:"fondello",3:"movimento",4:"bilanciere",5:"quadrante",7:"cassa"};
-const PHS={cinturino:"height:195%;width:auto;max-width:none",fondello:"width:96%",movimento:"width:86%",bilanciere:"width:36%;left:67.5%;top:63.75%",quadrante:"width:86%",cassa:"width:100%;-webkit-mask:radial-gradient(circle,transparent 41.5%,#000 42%);mask:radial-gradient(circle,transparent 41.5%,#000 42%)",vetro:"width:86%;opacity:.85"};
+const PHS={cinturino:"width:46%;height:auto;max-width:none",fondello:"width:96%",movimento:"width:86%",bilanciere:"width:36%;left:67.5%;top:63.75%",quadrante:"width:86%",cassa:"width:100%;-webkit-mask:radial-gradient(circle,transparent 41.5%,#000 42%);mask:radial-gradient(circle,transparent 41.5%,#000 42%)",vetro:"width:86%;opacity:.85"};
 function buildWatch(im={}){
  const w=$("#watch"),photo=Object.keys(PHK).some(k=>im[PHK[k]]);
  const list=LAYERS.map((L,i)=>[L,i]).filter(([L,i])=>!(photo&&i===2)); // con le foto il rotore disegnato non serve
